@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+  <title>青声智引 · 界面导览</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#0b171d;color:#edf2ef;font:16px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+    main{width:min(1190px,100%);margin:auto;padding:27px clamp(20px,4.8vw,64px) 40px}
+    nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid #314047}
+    a{color:#9cd8ca;text-underline-offset:.24em}nav a{text-decoration:none}nav span,.eyebrow,.count{font-size:12px;letter-spacing:.12em;color:#a4b8b6}
+    header{margin:clamp(30px,5vh,58px) 0 23px}h1{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:500;font-size:clamp(34px,5vw,56px);line-height:1.2;margin:4px 0 10px}
+    header p,figure p{margin:0;color:#c6d5d0}header p{max-width:49em}fieldset{margin:24px 0 14px;padding:0;border:0;display:flex;gap:8px;flex-wrap:wrap}
+    button{font:inherit;font-size:14px;cursor:pointer;color:#c4d7d3;border:1px solid #3b5057;background:transparent;padding:7px 15px;border-radius:30px}
+    button[aria-pressed=true]{color:#0c302f;background:#a5d9c9;border-color:#a5d9c9}button:focus-visible,a:focus-visible{outline:3px solid #f5cf79;outline-offset:3px}
+    figure{margin:0}.frame{display:flex;align-items:center;justify-content:center;background:#071116;border:1px solid #30454c;border-radius:10px;overflow:hidden;aspect-ratio:1.92}
+    .frame img{display:block;width:100%;height:100%;object-fit:contain}.frame:hover{border-color:#8fc0b2}
+    figcaption{display:flex;gap:16px;align-items:baseline;margin-top:12px}figcaption p{font-size:15px}footer{color:#9daea9;font-size:13px;margin-top:14px}
+    [hidden]{display:none!important}@media(max-width:600px){main{padding-inline:17px}fieldset{gap:6px}button{padding:7px 10px;font-size:13px}figcaption{gap:10px}nav span{font-size:11px}}
+  </style>
+</head>
+<body><main>
+  <nav><a href="../../宇宙.html#products/qingsheng-zhiyin">← 返回作品介绍</a><span>LeoLei / 产品设计</span></nav>
+  <header><div class="eyebrow">界面导览</div><h1 id="name">青声智引</h1><p id="intro"></p></header>
+  <fieldset id="stages" aria-label="选择要看的界面"></fieldset>
+  <figure id="detail" hidden><a class="frame" id="full" aria-label="打开当前界面原图" target="_blank" rel="noopener"><img id="shot" alt=""></a>
+    <figcaption aria-live="polite"><span id="count" class="count"></span><p id="caption"></p></figcaption>
+  </figure><footer id="note">点击画面可以打开原图，细看界面。</footer>
+</main>
+<script src="../../content-data.js"></script>
+<script>
+(() => {
+  const get=id=>document.getElementById(id),project=window.PORTFOLIO_DATA?.projects?.find(p=>p.id==='qingsheng-zhiyin'&&p.visible);
+  const images=project?.gallery||[];
+  if(!images.length){get('note').textContent='当前没有可展示的界面图片。';return;}
+  get('name').textContent=project.name;get('intro').textContent=project.summary;
+  const root=new URL('../../',document.baseURI),buttons=images.map((item,i)=>{
+    const b=document.createElement('button');b.type='button';
+    b.textContent=String(i+1).padStart(2,'0')+'　'+(item.caption?.split('｜')[0]||'界面');
+    b.onclick=()=>select(i);get('stages').append(b);return b;
+  });
+  function select(i){
+    const img=images[i],caption=img.caption||project.name,src=new URL(img.src,root).href;
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    get('shot').src=src;get('shot').alt=caption.replace('｜','：');get('full').href=src;
+    get('count').textContent=String(i+1).padStart(2,'0')+'/'+String(images.length).padStart(2,'0');
+    get('caption').textContent=caption.split('｜').slice(1).join('｜')||caption;get('detail').hidden=false;
+  }
+  select(0);
+})();
+</script></body></html>
