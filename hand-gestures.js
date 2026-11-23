@@ -95,6 +95,31 @@ export function measureGesture(points, world, category, width, height) {
 
 export const isZoomGesture = mode => mode === 'zoom-in' || mode === 'zoom-out';
 
+function dragComponent(delta) {
+  const travel = Math.abs(delta) - 0.012;
+  return travel < 0.002 ? 0 : Math.sign(delta) * travel;
+}
+
+export function createHandDrag(x, y, time) {
+  let anchorX = x, anchorY = y, smoothX = x, smoothY = y;
+  return function move(nextX, nextY, nextTime) {
+    if (nextTime <= time) return null;
+    const weight = 1 - Math.exp(-(nextTime - time) / 85);
+    time = nextTime;
+    smoothX += weight * (nextX - smoothX);
+    smoothY += weight * (nextY - smoothY);
+    // Ignore small tremors on either axis, and cap a diagonal step at the same length as a straight one.
+    const dx = dragComponent(smoothX - anchorX), dy = dragComponent(smoothY - anchorY);
+    const length = Math.hypot(dx, dy);
+    if (!length) return null;
+    const scale = Math.min(1, 0.14 / length);
+    const stepX = dx * scale, stepY = dy * scale;
+    anchorX += stepX;
+    anchorY += stepY;
+    return { dx: stepX, dy: stepY };
+  };
+}
+
 // Integrated log speed: short holds start at 0.32/s, reaching a steady 0.80/s after one second.
 // Differences give the same scale change for the same hold time at different camera frame rates.
 function zoomTravel(milliseconds) {

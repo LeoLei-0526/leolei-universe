@@ -546,7 +546,7 @@
   for(const[id,key]of[['mist','uMist'],['brightness','uBrightness'],['warmth','uWarmth']])$('#'+id).oninput=e=>U[key].value=Number(e.target.value)/100;
   addEventListener('keydown',e=>{
     if(e.key==='Escape'){if(!settings.hidden){settings.hidden=true;appearance.setAttribute('aria-expanded','false');appearance.focus();}else if(heartOpen)closeHeart();else if(selected>=0)leaveStar();else if(document.body.classList.contains('immersive'))immersive.click();else if(activeRegion>=0)exitRegion();return;}
-    if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(/^(INPUT|TEXTAREA|SELECT|AUDIO)$/.test(e.target.tagName))return;
     if(e.key.toLowerCase()==='h')immersive.click();
     if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();pause.click();}
   });
@@ -670,14 +670,14 @@
       easingHeldZoom = false;
     });
     window.addEventListener('universe:hand-pan', event => {
-      const dx = event.detail?.dx;
-      if (!canMoveByHand() || !Number.isFinite(dx)) return;
+      const { dx = 0, dy = 0 } = event.detail || {};
+      if (!canMoveByHand() || !Number.isFinite(dx) || !Number.isFinite(dy) || (!dx && !dy)) return;
       holdMotion();
       wheelFocus = null;
       velocity.x = velocity.y = 0;
       panPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(panNormal), view.pivot);
       const x = innerWidth / 2, y = innerHeight / 2;
-      panBetween(x, y, x + dx * innerWidth, y);
+      panBetween(x, y, x + dx * innerWidth, y + dy * innerHeight);
     });
   }
   let gestureStart=null,gestureMoved=false,suppressClickUntil=0;

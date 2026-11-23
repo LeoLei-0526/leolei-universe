@@ -1,5 +1,5 @@
 import { createHandPointer } from './hand-pointer.js';
-import { createBackHold, createGestureGate, heldZoomFactor, isZoomGesture } from './hand-gestures.js';
+import { createBackHold, createGestureGate, createHandDrag, heldZoomFactor, isZoomGesture } from './hand-gestures.js';
 
 (() => {
   'use strict';
@@ -172,34 +172,29 @@ import { createBackHold, createGestureGate, heldZoomFactor, isZoomGesture } from
       return;
     }
     const action = scroller ? 'scroll' : 'pan';
-    const value = scroller ? pose.palmY : 1 - pose.palmX;
+    const x = scroller ? 0 : 1 - pose.palmX, y = pose.palmY;
     if (scroller) {
       setStatus(scroller === directory ? '剪刀手 · 上下滑目录' : '剪刀手 · 上下阅读');
-    } else setStatus('剪刀手 · 左右移动');
+    } else setStatus('剪刀手 · 上下左右平移');
     const hand = run.hand;
     if (!hand || action !== hand.action || hand.scroller !== scroller) {
       releaseHand(run);
-      run.hand = { action, scroller, anchor: value, smooth: value, time: timestamp };
+      run.hand = { action, scroller, move: createHandDrag(x, y, timestamp) };
       return;
     }
-    const weight = 1 - Math.exp(-(timestamp - hand.time) / 85);
-    hand.time = timestamp;
-    // Measure displacement from the acquired hand. A stationary hand also stops a long document.
-    hand.smooth += weight * (value - hand.smooth);
-    const delta = hand.smooth - hand.anchor;
-    const travel = Math.abs(delta) - 0.012;
-    if (travel < 0.002) return;
-    const step = Math.sign(delta) * Math.min(0.14, travel);
-    hand.anchor += step;
+    const step = hand.move(x, y, timestamp);
+    if (!step) return;
     if (scroller) {
-      const pixels = step * scroller.clientHeight * 3, before = scroller.scrollTop;
+      const pixels = step.dy * scroller.clientHeight * 3, before = scroller.scrollTop;
       scroller.scrollTop += pixels;
       // At the edge of an enlarged album sheet, continue reading its enclosing article.
       if (scroller !== article && article.contains(scroller)) {
         const remainder = pixels - (scroller.scrollTop - before);
         if (Math.abs(remainder) > 1) article.scrollTop += remainder;
       }
-    } else window.dispatchEvent(new CustomEvent('universe:hand-pan', { detail: { dx: 1.5 * step } }));
+    } else window.dispatchEvent(new CustomEvent('universe:hand-pan', {
+      detail: { dx: 1.5 * step.dx, dy: 1.5 * step.dy }
+    }));
   }
 
   function schedule(run) {
@@ -239,7 +234,7 @@ import { createBackHold, createGestureGate, heldZoomFactor, isZoomGesture } from
   }
 
   function startFrames(run) {
-    help.textContent = '拇指和食指控制缩放\n并拢保持，持续缩小\n张开保持，持续放大\n半开或放下手即停\n剪刀手平移或滚动\n食指停留 1 秒选中\n竖起拇指 1 秒返回';
+    help.textContent = '拇指和食指控制缩放\n并拢保持，持续缩小\n张开保持，持续放大\n半开或放下手即停\n剪刀手上下左右平移\n作品内上下滚动\n食指停留 1 秒选中\n竖起拇指 1 秒返回';
     panel.setAttribute('data-tracking', '');
     setStatus(idleHint());
     schedule(run);

@@ -30,19 +30,49 @@
  $('.about-note').hidden=true;$('.example-note').textContent=visible.some(p=>p.demo)?'含示例内容 · 探索原型':'LeoLei · 作品与日常';
  const musicPanel = $('#soundtrack-player');
  let activeMusicButton = null;
+ function clearSoundtrack() {
+  const audio = musicPanel.querySelector('audio');
+  if (audio) {
+   audio.pause();
+   audio.replaceChildren();
+   audio.load();
+  }
+  musicPanel.replaceChildren();
+ }
+ function startSoundtrackAudio(audio) {
+  const recovery = musicPanel.querySelector('.soundtrack-recovery');
+  const showRecovery = () => { recovery.hidden = false; };
+  audio.addEventListener('error', showRecovery);
+  // With multiple sources, browsers can signal exhaustion on the last source alone.
+  audio.querySelector('source:last-of-type').addEventListener('error', showRecovery);
+  audio.addEventListener('stalled', () => {
+   if (!audio.paused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) showRecovery();
+  });
+  audio.addEventListener('playing', () => { recovery.hidden = true; });
+  recovery.querySelector('button').addEventListener('click', () => {
+   const player = musicPanel.querySelector('.soundtrack-backup').content.cloneNode(true);
+   clearSoundtrack();
+   musicPanel.append(player);
+  });
+  audio.play().catch(error => {
+   if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') showRecovery();
+  });
+ }
  function setSoundtrack(button) {
   if (activeMusicButton === button) return;
   if (activeMusicButton) {
    activeMusicButton.setAttribute('aria-expanded', 'false');
    activeMusicButton.textContent = activeMusicButton.dataset.openLabel;
   }
-  musicPanel.replaceChildren();
+  clearSoundtrack();
   musicPanel.hidden = !button;
   activeMusicButton = button;
   if (button) {
    button.setAttribute('aria-expanded', 'true');
    button.textContent = button.dataset.closeLabel;
    musicPanel.append(document.getElementById(button.dataset.soundtrack).content.cloneNode(true));
+   const audio = musicPanel.querySelector('audio');
+   if (audio) startSoundtrackAudio(audio);
   }
  }
  for (const button of document.querySelectorAll('.soundtrack-choices button')) {
