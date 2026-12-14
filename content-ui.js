@@ -3,7 +3,7 @@
  const data=window.PORTFOLIO_DATA,$=s=>document.querySelector(s);
  const regions=[
   {name:'产品 / 工具设计',slug:'products',eyebrow:'PRODUCTS & TOOLS',copy:'把想法，做成日常。',position:[-6.2,.2,2.8],radius:4.8,flatten:.85,angle:-.2,temperature:0},
-  {name:'影像 / 叙事',slug:'stories',eyebrow:'IMAGES & STORIES',copy:'让片刻，留下一点回声。',position:[5.8,.2,-4.2],radius:4.1,flatten:.65,angle:-.65,temperature:.12},
+  {name:'影像创作',slug:'stories',eyebrow:'IMAGES & STORIES',copy:'让片刻，留下一点回声。',position:[5.8,.2,-4.2],radius:4.1,flatten:.65,angle:-.65,temperature:.12},
   {name:'研究 / 实验',slug:'experiments',eyebrow:'RESEARCH & EXPERIMENTS',copy:'让好奇，走得更远一点。',position:[5.2,.2,5.2],radius:3.7,flatten:.9,angle:.6,temperature:.32},
   {name:'爱好 / 日常',slug:'hobbies',eyebrow:'LIFE & LITTLE JOYS',copy:'一些喜欢，不必有用。',position:[-6.5,.2,-8.8],radius:4.8,flatten:.85,angle:.25,temperature:.2}
  ];
@@ -21,7 +21,20 @@
   const color=[1,3,5].map(start=>parseInt(p.color.slice(start,start+2),16)/255);
   return {...p,position,color,region};
  });
- window.GALAXY_CONTENT={stars,regions};
+ // Preserve the original star indices and links when grouping the directory.
+ const branchName=p=>p.branch||(p.category==='stories'?'影像叙事':'');
+ function sections(indices){
+   const groups=new Map();
+   for(const i of indices){
+     const name=branchName(stars[i]);
+     if(!groups.has(name))groups.set(name,[]);
+     groups.get(name).push(i);
+   }
+   return groups;
+ }
+ window.GALAXY_CONTENT={stars,regions,sections};
+ window.Cinema.mount($('#portrait-film'),data.site.film);
+ window.addEventListener('film:opening',()=>setSoundtrack(null));
  document.title=data.site.title+' · 在星河里慢慢探索';$('.wordmark').lastChild.textContent=' '+data.site.title;
  $('.overview-intro h1').textContent=data.site.tagline;$('.overview-intro p').textContent=data.site.subtitle;
  $('#universe-heart strong').textContent=data.site.title;$('#universe-heart').setAttribute('aria-label',data.site.title+'，关于我');
@@ -109,7 +122,7 @@
  });
  let current=-1,syncing=false;
  const emit=(type,detail)=>window.dispatchEvent(new CustomEvent(type,{detail}));
- $('#nav-about').onclick=()=>emit('universe:heart');$('#nav-work').onclick=()=>emit('universe:enter',{index:0});
+ $('#nav-about').onclick=()=>emit('universe:heart');
  const members=()=>stars.map((s,i)=>s.region===current?i:-1).filter(i=>i>=0);
  function save(project=-1){if(syncing)return;const hash=current<0?'':regions[current].slug+(project>=0?'/'+stars[project].id:'');if(location.hash.slice(1)!==hash)history.pushState(null,'',location.pathname+location.search+(hash?'#'+hash:''));}
  function closeDirectory(){$('#project-directory').hidden=true;$('#project-list-toggle').setAttribute('aria-expanded','false');}
@@ -143,7 +156,10 @@
   }
  }
  function directory(){const list=members(),host=$('#project-directory');host.replaceChildren();const heading=document.createElement('div');heading.className='index-heading';heading.textContent=(regions[current]?.slug==='hobbies'?'日常星光　':'项目星光　')+String(list.length).padStart(2,'0');host.append(heading);
-  list.forEach((index,j)=>{const p=stars[index],b=document.createElement('button');b.dataset.project=index;const number=document.createElement('span'),text=document.createElement('span'),name=document.createElement('strong'),kind=document.createElement('small'),arrow=document.createElement('span');number.className='project-number';number.textContent=String(j+1).padStart(2,'0');name.textContent=p.name;kind.textContent=p.kind;arrow.textContent='↗';arrow.className='arrow';text.append(name,kind);b.append(number,text,arrow);b.onclick=()=>emit('galaxy:select',{index});host.append(b);});
+  for(const [name,items] of sections(list)){
+   if(name){const sub=document.createElement('h4');sub.className='film-branch';sub.textContent=name;host.append(sub)}
+   items.forEach(index=>{const j=list.indexOf(index),p=stars[index],b=document.createElement('button');b.dataset.project=index;const number=document.createElement('span'),text=document.createElement('span'),name=document.createElement('strong'),kind=document.createElement('small'),arrow=document.createElement('span');number.className='project-number';number.textContent=String(j+1).padStart(2,'0');name.textContent=p.name;kind.textContent=p.kind;arrow.textContent='↗';arrow.className='arrow';text.append(name,kind);b.append(number,text,arrow);b.onclick=()=>emit('galaxy:select',{index});host.append(b);});
+  }
  }
  window.addEventListener('universe:region',e=>{current=e.detail.index;const inside=current>=0,r=regions[current],list=members(),has=list.length>0;document.body.dataset.level=inside?'region':'universe';
   $('.overview-intro').hidden=inside;$('.region-intro').hidden=!inside;$('#crumb-region').hidden=!inside;

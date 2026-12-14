@@ -1,0 +1,57 @@
+/* Film stills echo the light of the two wings. */
+#portrait-film,#project-film{margin:0 0 24px}
+button.screening{position:relative;isolation:isolate;display:flex;width:100%;align-items:center;gap:12px;aspect-ratio:16/9;padding:clamp(14px,1.5vw,22px);border:1px solid #ffffff29;border-radius:8px;overflow:hidden;background:#08070c;color:#fff6e8;cursor:pointer;text-align:left;line-height:1.2}
+.screening img,.screening::before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;transition:transform .6s}
+.screening::before{content:"";background:linear-gradient(180deg,transparent 30%,#0806131f 50%,#05040be8);z-index:-1}
+.screening :is(span,i,small){display:grid;align-items:center;margin-top:auto;min-height:38px}
+.screening i{width:38px;border:1px solid #fff5deaf;box-sizing:border-box;border-radius:50%;background:#100d2044;place-items:center}
+.screening i::before{content:"";margin-left:3px;border-left:10px solid currentColor;border-block:6px solid transparent}
+.screening span{font:400 17px/1.2 var(--serif);letter-spacing:.14em}
+.screening small{margin-left:auto;letter-spacing:.08em;font:13px/1.2 Georgia,serif;font-variant-numeric:tabular-nums}
+.screening:focus-visible,#cinema button:focus-visible{outline:2px solid #f3cba0;outline-offset:3px}
+.screening:is(:hover,:focus-visible) i{background:#fff6e4;color:#282031}
+@media (prefers-reduced-motion:no-preference){.screening:hover img{transform:scale(1.025)}}
+#portrait-film .screening{aspect-ratio:2.24}
+#portrait-film img{object-position:center 0}
+.film-branch{display:flex;align-items:center;gap:10px;margin:16px 5px 6px;font:400 12px/1.6 "Microsoft YaHei",sans-serif;letter-spacing:.16em;color:#ffbfdc}
+.film-branch::after{content:"";height:1px;background:linear-gradient(90deg,#fb96cc50,transparent);flex:1}
+#works-groups .work-row.film-row{display:flex;align-items:center;font-size:16px;gap:12px;padding-block:7px}
+#works-groups .film-row img{width:64px;aspect-ratio:16/9;border-radius:3px;object-fit:cover}
+#works-groups .film-row small{margin-left:auto;white-space:nowrap;font:12px Georgia,serif;font-variant-numeric:tabular-nums;color:#eab6d5}
+#works-groups .film-row span{min-width:0}
+#works-groups .film-row:is(:hover,:focus-visible) span{color:#ffd3ea}
+#cinema{width:min(92vw,1280px,calc((100dvh - 108px)*16/9));max-width:96vw;max-height:94dvh;margin:auto;padding:0;color:#fff6e9;background:#0c0b13;border:1px solid #ecdcff33;border-radius:9px;box-shadow:0 20px 100px #000b;overscroll-behavior:contain}
+#cinema::backdrop{background:#03020bec;backdrop-filter:blur(9px)}
+#cinema .cinema-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 15px 10px 24px}
+#cinema strong{font:400 clamp(17px,2vw,22px)/1.35 var(--serif);letter-spacing:.045em}
+#cinema small{font-size:12px;color:#c9bcd4;margin-left:18px;letter-spacing:.08em;white-space:nowrap}
+#cinema button{font:300 28px/1 Georgia,serif;min-width:42px;min-height:42px;cursor:pointer;color:inherit;border:0;background:none}
+#cinema video{display:block;position:static;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000}
+#film-issue{font-size:14px;padding:12px 24px}
+#film-issue a{color:#efc9a6}
+#star-card:has(#project-film:not([hidden])) #card-title{letter-spacing:.02em;line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:650px){
+ #works-groups .work-row.film-row{font-size:15px;gap:9px}
+ #works-groups .film-row img{width:51px}
+ #cinema .cinema-bar{padding:10px 8px 10px 16px}
+ #cinema small{display:block;margin:4px 0 0;font-size:11px}
+ #star-card:has(#project-film:not([hidden])) #card-title{font-size:27px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #cinema{width:min(96vw,calc((94dvh - 50px)*16/9))}
+ #cinema .cinema-bar{padding:3px 8px 3px 14px}
+ #cinema small{display:none}
+}
+
+@media(min-width:701px) and (orientation:landscape){
+ #works-groups{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);row-gap:clamp(14px,2.25vh,24px)}
+ #works-groups section:nth-child(2){grid-column:2;grid-row:1/4}
+ #works-groups section:not(:nth-child(2)) .work-row{min-height:clamp(34px,4.6vh,48px)}
+ #works-groups .film-row img{width:clamp(54px,5.6vw,80px)}
+ #works-index{max-height:90dvh;padding-bottom:clamp(18px,3.5vh,34px)}
+ #works-index .works-head{padding-block:clamp(15px,3vh,30px) 12px}
+}
+@media(min-width:701px) and (max-width:970px) and (orientation:landscape){
+ #works-index{width:94vw;--pad:25px}
+ #works-groups .work-row.film-row{gap:6px;font-size:14px}
+}

@@ -466,9 +466,15 @@
   document.addEventListener('pointerdown',holdMotion,true);
   document.addEventListener('wheel',holdMotion,{capture:true,passive:true});
   document.addEventListener('keydown',holdMotion,true);
-  const homeDistance=()=>Math.max(64,5+26.4/(Math.tan(camera.fov*Math.PI/360)*(innerWidth/innerHeight)));
-  const home=()=>({yaw:0,pitch:.34,distance:homeDistance(),pivot:new T.Vector3(mix(-1.02,-9.8,smooth01((innerWidth/innerHeight-.96)/.69)),2.0,1.2)});
-  const overview=()=>({...home(),distance:homeDistance()*1.50});
+  // Leave the legend a quiet left margin on a monitor, and space above and below on a phone.
+  const stacked=matchMedia('(orientation:portrait), (max-width:700px) and (min-height:556px)');
+  const home=()=>{
+    const aspect=innerWidth/innerHeight;
+    const distance=stacked.matches ? Math.max(94,5+65.35/aspect) : Math.max(64,6+98/aspect);
+    const center=stacked.matches ? -1.02 : -Math.min(14.3,.128*distance*aspect);
+    return {yaw:0,pitch:.34,distance,pivot:new T.Vector3(center,2.0,1.2)};
+  };
+  const overview=()=>{const wide=home();wide.distance*=1.5;return wide;};
   const clone=v=>({...v,pivot:v.pivot.clone()});
   let view=home(),target=clone(view),beforeFocus=null;
   const beaconColors=[[.12,.72,1.],[1.,.16,.65],[.35,1.,.64],[.52,.35,1.]];
@@ -506,7 +512,7 @@
   function openHeart(){if(heartOpen)return;if(selected>=0)leaveStar();beforeHeart=clone(view);heartOpen=true;showHover(-1);$('#settings').hidden=true;$('#about-universe').hidden=false;document.body.classList.add('reading-intro');
     const center=galaxy.localToWorld(heartPosition.clone());if(innerWidth>=650)center.x+=1.5;fly({yaw:0,pitch:.58,distance:innerWidth<650?16:13,pivot:center},1500);$('#close-about').focus({preventScroll:true});window.dispatchEvent(new Event('universe:heart-open'));}
   function closeHeart(restore=true){if(!heartOpen)return;heartOpen=false;$('#about-universe').hidden=true;document.body.classList.remove('reading-intro');if(restore&&beforeHeart){fly(beforeHeart);$('#universe-heart').focus({preventScroll:true});}beforeHeart=null;window.dispatchEvent(new CustomEvent('universe:heart-close',{detail:{restore}}));}
-  $('#universe-heart').onclick=openHeart;$('#universe-heart').addEventListener('wheel',onWheel,{passive:false});$('#close-about').onclick=()=>closeHeart();$('#about-explore').onclick=()=>enterRegion(0);window.addEventListener('universe:heart',openHeart);
+  $('#universe-heart').onclick=openHeart;$('#universe-heart').addEventListener('wheel',onWheel,{passive:false});$('#close-about').onclick=()=>closeHeart();window.addEventListener('universe:heart',openHeart);
   function setJourney(name){document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===name);b.setAttribute('aria-pressed',String(b.dataset.view===name));});}
   function fly(to,duration=1700){wheelFocus=null;velocity.x=velocity.y=0;target=clone(to);document.body.classList.toggle('travelling',!reduced);if(reduced){view=clone(to);flight=null;}else flight={from:clone(view),to:clone(to),started:performance.now(),duration};}
   function cancelFlight(){if(flight){target=clone(view);flight=null;}document.body.classList.remove('travelling');velocity.x=velocity.y=0;}
@@ -514,7 +520,7 @@
     if(!stars[i])return;
     const region=stars[i].region??0;
     if(activeRegion!==region){if(activeRegion<0)beforeRegion=zoomOrigin||clone(view);activeRegion=region;window.dispatchEvent(new CustomEvent('universe:region',{detail:{index:region,passive:true}}));}
-    if(selected<0)beforeFocus=clone(view);selected=i;showHover(-1);document.body.classList.add('focused');$('#settings').hidden=true;$('#appearance').setAttribute('aria-expanded','false');
+    if(selected<0)beforeFocus=clone(flight?.to||view);selected=i;showHover(-1);document.body.classList.add('focused');$('#settings').hidden=true;$('#appearance').setAttribute('aria-expanded','false');
     galaxy.updateMatrixWorld(true);const center=galaxy.localToWorld(stars[i].position.clone());
     $('#card-title').textContent=stars[i].name;$('#star-card').hidden=false;
     window.dispatchEvent(new CustomEvent('galaxy:focus',{detail:{index:i}}));
@@ -549,6 +555,7 @@
   $('#close-settings').onclick=()=>{settings.hidden=true;appearance.setAttribute('aria-expanded','false');appearance.focus();};
   for(const[id,key]of[['mist','uMist'],['brightness','uBrightness'],['warmth','uWarmth']])$('#'+id).oninput=e=>U[key].value=Number(e.target.value)/100;
   addEventListener('keydown',e=>{
+    if($('#works-index').open||$('#cinema').open)return;
     if(e.key==='Escape'){if(!settings.hidden){settings.hidden=true;appearance.setAttribute('aria-expanded','false');appearance.focus();}else if(heartOpen)closeHeart();else if(selected>=0)leaveStar();else if(document.body.classList.contains('immersive'))immersive.click();else if(activeRegion>=0)exitRegion();return;}
     if(/^(INPUT|TEXTAREA|SELECT|AUDIO)$/.test(e.target.tagName))return;
     if(e.key.toLowerCase()==='h')immersive.click();
@@ -656,7 +663,7 @@
   if (handToggle) {
     handToggle.dataset.sceneReady = 'true';
     const canMoveByHand = () => visible && !heartOpen && selected < 0 && !drag && !flight &&
-      settings.hidden && $('#project-directory').hidden;
+      settings.hidden && $('#project-directory').hidden && !$('#works-index').open && !$('#cinema').open;
     window.addEventListener('universe:hand-aim', holdMotion);
     window.addEventListener('universe:hand-zoom', event => {
       const factor = event.detail?.factor;
@@ -792,14 +799,14 @@
       r.screen={x,y};r.button.hidden=activeRegion>=0||projected.z>1||projected.z< -1||y<verticalPad||y>innerHeight-verticalPad;
       r.button.hidden=r.button.hidden||x<28||x>innerWidth-28;
       r.button.style.left=x+'px';r.button.style.top=y+'px';
-      regionBeacons.geometry.attributes.opacity.setX(i,r.button.hidden||immersive?0:r.button.matches(':hover,:focus-visible')?1.25:.9);
+      regionBeacons.geometry.attributes.opacity.setX(i,r.button.hidden||immersive?0:r.button.matches(':hover,:focus-visible,.linked')?1.25:.9);
     });
     regionBeacons.geometry.attributes.opacity.needsUpdate=true;
   }
   document.addEventListener('visibilitychange',()=>{visible=!document.hidden;last=performance.now();});
   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();visible=false;$('#error').hidden=false;});
   let fpsFrames=0,fpsStart=performance.now(),fps=0;
-  function frame(now){requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.05);last=now;if(!visible)return;
+  function frame(now){requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.05);last=now;if(!visible||$('#works-index').open||$('#cinema').open)return;
     const aiming=document.querySelector('.star-target:hover,.region-target:hover,#universe-heart:hover,.star-target:focus-visible,.region-target:focus-visible,#universe-heart:focus-visible');
     rotationMoving=sceneSettings.autoRotate&&!paused&&!reduced&&!flight&&!drag&&!heartOpen&&selected<0&&activeRegion<0&&view.distance>=home().distance*.93&&now>motionHoldUntil&&!aiming&&!document.hidden;
     if(rotationMoving)spin=(spin+dt*rotationSpeed)%(Math.PI*2);

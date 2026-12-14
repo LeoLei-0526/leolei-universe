@@ -1,0 +1,1 @@
+window.FILMS={"leolei":{"title":"LeoLei · 未完待续","time":"01:00","edition":"双语字幕"},"shanhai":{"title":"山海星潮","time":"00:20","edition":"英文先导片"},"reel":{"title":"Solar-Cycle Co-Scientist","time":"00:20","edition":"英文宣传片"}};

@@ -149,6 +149,8 @@
   const cover=$('#project-cover');cover.className='cover '+p.theme;cover.style.aspectRatio=p.category==='stories'?'16 / 9':'';cover.replaceChildren();
   if(!pages&&p.cover){const img=document.createElement('img');img.onload=()=>{if(!cover.contains(img))return;const portrait=img.naturalHeight>img.naturalWidth;cover.classList.toggle('portrait-cover',portrait);if(hobby&&!portrait)cover.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight;};img.src=p.cover;img.alt=p.name+'项目封面';cover.append(img);}else if(p.demo&&covers[p.theme]){cover.innerHTML=covers[p.theme];}else{const name=document.createElement('h3');name.textContent=p.name;cover.append(name);}
   cover.hidden=pages||(hobby&&!p.cover);$('.cover-caption').hidden=cover.hidden;cover.setAttribute('aria-label',p.name+(hobby?'的照片':'项目封面'));if(hobby&&p.cover&&!pages)cover.querySelector('img').alt=p.name+'的照片';$('.cover-caption').textContent=p.cover?(p.id==='kitten-pomodoro'?'实际使用界面 · 小猫番茄钟':'作品画面'):p.demo?'界面草图 · 用于展示内容结构':'作品展示';
+  const film=window.Cinema.mount($('#project-film'),p.film,p.cover);
+  if(film){cover.hidden=true;$('.cover-caption').hidden=true}
   const albumCover=hobby&&p.cover&&photoItems.length>0&&coverIndex<0;
   cover.setAttribute('role',coverIndex>=0||albumCover?'group':'img');
   if(!pages&&(coverIndex>=0||albumCover)){
@@ -157,7 +159,7 @@
    zoom.onclick=()=>openPhoto(albumCover?0:coverIndex);cover.append(zoom);
    $('.cover-caption').textContent=albumCover?'点击封面，从第一张翻阅': [photoLabel(photoItems[coverIndex]),'点击放大'].filter(Boolean).join(' · ');
   }
-  $('.project-tag span:last-child').textContent=hobby?'日常':p.demo?'示例内容':'作品';$('.content-note').hidden=!p.demo;
+  $('.project-tag span:last-child').textContent=p.branch||(hobby?'日常':p.demo?'示例内容':'作品');$('.content-note').hidden=!p.demo;
   $('#project-link').hidden=!p.link;$('#project-link').href=p.link||'#';$('#project-link').textContent=(p.linkLabel||(p.id==='kitten-pomodoro'?'打开小猫番茄钟':'打开作品'))+' ↗';
   const primary=$('#project-link');
   if(p.link?.startsWith('./works/')&&p.link.endsWith('.pptx')){

@@ -1,0 +1,97 @@
+/* A small legend outside the moving wings keeps all four routes in reach. */
+.personal {--gutter:clamp(38px,5vw,104px);--ivory:#f8f0df;--mist:#c3bcd5;--serif:Georgia,"Times New Roman","Songti SC","SimSun",serif}
+.personal header {left:var(--gutter);right:var(--gutter);top:clamp(16px,3.4vh,50px)}
+.personal header .wordmark{display:flex;align-items:center;gap:.85em;font:500 17px/1.4 Georgia,serif;letter-spacing:.14em;color:var(--ivory)}
+.personal .wordmark .mark{font-size:24px;margin:0;color:#e9cdff;text-shadow:0 0 12px #bc8df6aa}
+.personal .personal-nav{gap:clamp(18px,2.3vw,42px)}
+.personal .personal-nav button{font-size:14px;color:#ebe7f4;letter-spacing:.1em;min-height:44px}
+.personal .personal-nav button:hover{color:#fff1cb}
+#nav-work span{color:#d7c3ff;letter-spacing:0}
+.personal .overview-intro{top:21%;left:var(--gutter);width:34vw;z-index:2;color:var(--ivory)}
+.personal .overview-intro h1{font:400 clamp(32px,min(5vw,8.2vh),95px)/1.05 var(--serif);letter-spacing:-.03em;margin:0;text-shadow:0 3px 22px #03020cdc}
+.personal .overview-intro h1 span{display:block;font:400 .36em/1.5 var(--serif);letter-spacing:.23em;margin-bottom:.38em;color:#d1c5de}
+.personal .overview-intro h1 em{display:block;font-style:italic;font-weight:400;white-space:nowrap}
+.personal .overview-intro p{margin:2.3vh 0 0;letter-spacing:.05em;font:400 clamp(11px,1vw,16px)/1.7 var(--serif);text-wrap:balance;color:#cdc4dc;text-shadow:0 1px 6px #04040a}
+.personal[data-level="universe"] #galaxy-navigation,
+.personal:is(.immersive,.reading-intro,.focused,[data-level="region"]) #wing-index{display:none}
+#wing-index{position:fixed;top:49%;left:var(--gutter);width:clamp(222px,19.5vw,368px);z-index:3}
+#wing-index button,#works-index button{display:flex;align-items:center;gap:14px;text-align:left;border:none;border-radius:0;background:transparent;backdrop-filter:none;color:#e1ddef;font:400 15px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.095em}
+#wing-index button{width:100%;min-height:clamp(44px,6.7vh,74px);padding:0 4px 0 6px;border-bottom:1px solid #c7bade30}
+#wing-index button:last-child{border:none}
+#wing-index i,#works-index i{flex:none;display:block;width:6px;height:6px;background:var(--light);border-radius:50%;box-shadow:0 0 6px var(--light),0 0 16px 2px var(--light);transition:scale .32s}
+#wing-index small,#works-index small{margin-left:auto;font:italic 15px/1.6 var(--serif);letter-spacing:.08em;color:#aba5c1}
+#wing-index button:is(:hover,:focus-visible,.linked),#works-index button:is(:hover,:focus-visible){color:var(--light);border-color:var(--light)}
+#wing-index button:is(:hover,:focus-visible,.linked) i{scale:1.45}
+#wing-index button:is(:hover,:focus-visible,.linked) small{color:var(--light)}
+.continuous.stellar-navigation .region-target::after{content:"";position:absolute;inset:5px;border:1px solid var(--light);border-radius:50%;opacity:0;transition:opacity .3s,scale .4s;scale:.72;box-shadow:0 0 10px #0007;pointer-events:none}
+.continuous.stellar-navigation .region-target:is(.linked,:hover,:focus-visible)::after{opacity:.9;scale:1}
+.personal .controls .manage-link{display:none}
+.personal .controls{right:var(--gutter);bottom:max(3vh,env(safe-area-inset-bottom));gap:clamp(14px,1.65vw,32px)}
+.personal:not(.focused) .controls button{background:transparent;backdrop-filter:none;border:none;padding:8px 0!important;min-height:44px;font-size:12px;letter-spacing:.1em;color:#c3bcd5}
+.personal .controls button:hover{color:#fff}
+.personal .controls button:focus-visible,#wing-index button:focus-visible,#works-index button:focus-visible{outline:1px solid var(--light,#f0daff);outline-offset:2px}
+#works-index{position:fixed;inset:0;width:min(84vw,910px);max-height:85vh;max-height:85dvh;border-radius:18px;border:1px solid #e1d7ff38;background:radial-gradient(ellipse at 85% 0%,#211c33db,transparent 60%),#0b0913f2;color:var(--ivory);box-shadow:0 30px 90px #0009;--pad:clamp(28px,4vw,60px);padding:0 var(--pad) clamp(30px,5vh,70px);scroll-padding-top:122px;margin:auto;overscroll-behavior:contain;scrollbar-color:#645c76 transparent;scrollbar-width:thin}
+#works-index::backdrop{background:#02010bbd;backdrop-filter:blur(13px)}
+.works-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;padding:clamp(24px,4.3vh,48px) 0 22px;background:linear-gradient(180deg,#151120 0%,#11101ddd 80%,transparent);backdrop-filter:blur(12px);margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad)}
+.works-head h2{margin:0;color:var(--ivory);font:400 clamp(26px,2.55vw,42px)/1.5 var(--serif);letter-spacing:.16em}
+#works-index .works-close{display:grid;place-content:center;border:1px solid #fff3;border-radius:50%;width:42px;height:42px;padding:0;font:400 24px/1 var(--serif);letter-spacing:0;--light:#fff}
+#works-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3.4vh clamp(32px,6vw,78px);align-items:start}
+#works-groups h3{margin:0 0 4px}
+#works-groups button{width:100%;padding:0 5px;text-align:left;min-height:43px}
+#works-groups h3 button{color:var(--light);font-size:13px;border-bottom:1px solid #b5abcf50}
+#works-groups .work-row{min-height:clamp(43px,5.1vh,55px);font:400 17px/1.5 var(--serif);color:#eee8f3;letter-spacing:.05em}
+#works-groups .work-row small{transition:translate .2s;font-style:normal}
+#works-groups .work-row:is(:hover,:focus-visible) small{translate:3px 0;color:var(--light)}
+.reading-only #universe {background:radial-gradient(ellipse 58% 65% at 72% 48%,#352440,#111123 50%,transparent),#080711}
+.reading-only :is(.controls,#universe-heart,#restore-region,#hand-toggle){display:none!important}
+@media(max-width:1000px){
+ .personal{--gutter:4.5vw}
+ #wing-index{width:max(186px,24vw)}
+ #wing-index button{font-size:13px;gap:11px}
+ .personal .overview-intro{width:38vw}
+}
+@media(max-width:700px), (orientation:portrait){
+ .personal{--gutter:max(21px,6vw)}
+ .personal header{top:max(14px,env(safe-area-inset-top))}
+ .personal header .wordmark{font-size:15px;gap:.5em}
+ .personal .personal-nav{gap:15px}
+ .personal .personal-nav button{font-size:12px;letter-spacing:.055em}
+ .personal .overview-intro{top:11.8%;width:100%;left:0;text-align:center}
+ .personal .overview-intro h1{font-size:clamp(33px,min(10.5vw,5.8vh),60px)}
+ .personal .overview-intro h1 span{font-size:.4em;line-height:1.1}
+ .personal .overview-intro p{font-size:clamp(11px,2.8vw,15px);letter-spacing:.03em;margin-top:1.6vh}
+ #wing-index{top:auto;bottom:12.5%;width:auto;left:var(--gutter);right:var(--gutter);display:grid;grid-template-columns:1fr 1fr;column-gap:7vw}
+ #wing-index button{min-height:clamp(44px,6vh,66px);padding-inline:4px;font-size:clamp(12px,3.4vw,16px);gap:10px;letter-spacing:.045em}
+ #wing-index button:nth-child(3){border:none}
+ #wing-index small{font-size:13px}
+ .personal .controls{left:var(--gutter);right:var(--gutter);justify-content:space-between;gap:4px;bottom:max(12px,env(safe-area-inset-bottom))}
+ .personal:not(.focused) .controls button{font-size:11px;letter-spacing:.03em}
+ #works-index{width:91vw;max-width:none;--pad:24px;max-height:88dvh}
+ #works-groups{grid-template-columns:1fr;gap:16px}
+ #works-groups .work-row{font-size:16px}
+}
+@media(max-width:370px){
+ .personal .personal-nav{gap:10px}
+ .personal .personal-nav button{font-size:11px}
+ #wing-index{column-gap:4vw}
+ #wing-index button{gap:7px;font-size:11px}
+ .personal .overview-intro p{font-size:10px}
+}
+@media(max-height:660px) and (orientation:portrait){
+ .personal .overview-intro{top:12.8%}
+ .personal .overview-intro p{margin-top:1vh}
+ #wing-index{bottom:10%}
+}
+@media(max-height:555px) and (orientation:landscape){
+ .personal header{top:5px}
+ .personal .overview-intro{top:17%;width:40vw;left:var(--gutter);text-align:left}
+ .personal .overview-intro h1{font-size:clamp(25px,8vh,39px)}
+ .personal .overview-intro h1 span{margin-bottom:0;font-size:14px}
+ .personal .overview-intro p{display:none}
+ #wing-index{display:block;left:var(--gutter);width:clamp(170px,24vw,230px);top:39%;bottom:auto}
+ #wing-index button{min-height:clamp(32px,10.3vh,44px);font-size:12px}
+ .personal .controls{bottom:2px;left:auto;gap:14px}
+ #works-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+ .works-head{padding-block:10px}
+}
+@media(prefers-reduced-motion:reduce){#wing-index *,#works-index *,.region-target::after{transition:none!important}}
