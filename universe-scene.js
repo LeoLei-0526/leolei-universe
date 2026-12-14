@@ -542,6 +542,10 @@
   });
   const immersive=$('#immersive');immersive.onclick=()=>{const on=document.body.classList.toggle('immersive');immersive.innerHTML=on?'显示文字 <kbd>H</kbd>':'只看星河 <kbd>H</kbd>';immersive.setAttribute('aria-pressed',String(on));$('#settings').hidden=true;$('#appearance').setAttribute('aria-expanded','false');showHover(-1);};
   const appearance=$('#appearance'),settings=$('#settings');appearance.onclick=()=>{settings.hidden=!settings.hidden;appearance.setAttribute('aria-expanded',String(!settings.hidden));};
+  if (new URLSearchParams(location.search).get('panel') === 'music') {
+    appearance.click();
+    settings.querySelector('.soundtrack-choices')?.scrollIntoView({block:'nearest'});
+  }
   $('#close-settings').onclick=()=>{settings.hidden=true;appearance.setAttribute('aria-expanded','false');appearance.focus();};
   for(const[id,key]of[['mist','uMist'],['brightness','uBrightness'],['warmth','uWarmth']])$('#'+id).oninput=e=>U[key].value=Number(e.target.value)/100;
   addEventListener('keydown',e=>{

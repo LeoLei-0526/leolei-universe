@@ -41,22 +41,33 @@
  }
  function startSoundtrackAudio(audio) {
   const recovery = musicPanel.querySelector('.soundtrack-recovery');
-  const showRecovery = () => { recovery.hidden = false; };
-  audio.addEventListener('error', showRecovery);
-  // With multiple sources, browsers can signal exhaustion on the last source alone.
-  audio.querySelector('source:last-of-type').addEventListener('error', showRecovery);
-  audio.addEventListener('stalled', () => {
-   if (!audio.paused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) showRecovery();
-  });
-  audio.addEventListener('playing', () => { recovery.hidden = true; });
-  recovery.querySelector('button').addEventListener('click', () => {
+  function switchToBackup() {
+   if (!musicPanel.contains(audio)) return;
    const player = musicPanel.querySelector('.soundtrack-backup').content.cloneNode(true);
    clearSoundtrack();
    musicPanel.append(player);
+   if (!$('#settings').hidden) musicPanel.querySelector('iframe').scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  audio.addEventListener('error', switchToBackup);
+  // With multiple sources, browsers can signal exhaustion on the last source alone.
+  audio.querySelector('source:last-of-type').addEventListener('error', switchToBackup);
+  audio.addEventListener('stalled', () => {
+   if (!audio.paused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) recovery.hidden = false;
   });
+  audio.addEventListener('playing', () => { recovery.hidden = true; });
+  recovery.querySelector('button').addEventListener('click', switchToBackup);
   audio.play().catch(error => {
-   if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') showRecovery();
+   if (error.name === 'NotSupportedError') switchToBackup();
+   else if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') recovery.hidden = false;
   });
+ }
+ function renderSoundtrack() {
+  clearSoundtrack();
+  musicPanel.hidden = !activeMusicButton;
+  if (!activeMusicButton) return;
+  musicPanel.append(document.getElementById(activeMusicButton.dataset.soundtrack).content.cloneNode(true));
+  const audio = musicPanel.querySelector('audio');
+  if (audio) startSoundtrackAudio(audio);
  }
  function setSoundtrack(button) {
   if (activeMusicButton === button) return;
@@ -64,21 +75,31 @@
    activeMusicButton.setAttribute('aria-expanded', 'false');
    activeMusicButton.textContent = activeMusicButton.dataset.openLabel;
   }
-  clearSoundtrack();
-  musicPanel.hidden = !button;
   activeMusicButton = button;
   if (button) {
    button.setAttribute('aria-expanded', 'true');
    button.textContent = button.dataset.closeLabel;
-   musicPanel.append(document.getElementById(button.dataset.soundtrack).content.cloneNode(true));
-   const audio = musicPanel.querySelector('audio');
-   if (audio) startSoundtrackAudio(audio);
   }
+  renderSoundtrack();
  }
  for (const button of document.querySelectorAll('.soundtrack-choices button')) {
   button.dataset.openLabel = button.textContent;
   button.addEventListener('click', () => setSoundtrack(activeMusicButton === button ? null : button));
  }
+ // Deliver the visitor's play request once the SoundCloud widget reports READY.
+ const widgetOrigin = 'https://w.soundcloud.com';
+ window.addEventListener('message', event => {
+  if (event.origin !== widgetOrigin) return;
+  const frame = musicPanel.querySelector('iframe[data-start-on-ready]');
+  if (!frame || event.source !== frame.contentWindow) return;
+  let message = event.data;
+  if (typeof message === 'string') {
+   try { message = JSON.parse(message); } catch { return; }
+  }
+  if (message?.method !== 'ready') return;
+  frame.removeAttribute('data-start-on-ready');
+  frame.contentWindow.postMessage(JSON.stringify({method:'play'}), widgetOrigin);
+ });
  // Leave the score behind when a visitor opens a work in its own tab.
  $('#star-card').addEventListener('click', event => {
   if (event.target.closest('a.project-link[target="_blank"]')) setSoundtrack(null);

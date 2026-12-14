@@ -207,6 +207,7 @@
 #soundtrack-player a{color:#cbb8d6;font-size:11px;text-underline-offset:3px}
 .soundtrack-credit{margin:12px 0 7px;color:#b6a7be;font-size:11px}
 #soundtrack-player audio{display:block;width:100%;height:38px;color-scheme:dark}
+#soundtrack-player .soundtrack-widget{height:clamp(116px,23dvh,166px)}
 .soundtrack-recovery:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;color:#cbb8d6;font-size:11px}
 .soundtrack-recovery button{padding:5px 9px}
 
