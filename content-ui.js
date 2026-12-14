@@ -33,7 +33,7 @@
    return groups;
  }
  window.GALAXY_CONTENT={stars,regions,sections};
- window.Cinema.mount($('#portrait-film'),data.site.film);
+ window.Cinema.mountPortrait($('#portrait-film'),[data.site.film,data.site.secondFilm]);
  window.addEventListener('film:opening',()=>setSoundtrack(null));
  document.title=data.site.title+' · 在星河里慢慢探索';$('.wordmark').lastChild.textContent=' '+data.site.title;
  $('.overview-intro h1').textContent=data.site.tagline;$('.overview-intro p').textContent=data.site.subtitle;

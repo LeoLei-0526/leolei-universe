@@ -11,8 +11,29 @@ button.screening{position:relative;isolation:isolate;display:flex;width:100%;ali
 .screening:focus-visible,#cinema button:focus-visible{outline:2px solid #f3cba0;outline-offset:3px}
 .screening:is(:hover,:focus-visible) i{background:#fff6e4;color:#282031}
 @media (prefers-reduced-motion:no-preference){.screening:hover img{transform:scale(1.025)}}
-#portrait-film .screening{aspect-ratio:2.24}
-#portrait-film img{object-position:center 0}
+#portrait-film.pair:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.2vw,20px)}
+#portrait-film.pair:has(>div:first-child .vertical):not(:has(>div:last-child .vertical)){grid-template-columns:minmax(0,1fr) minmax(0,2.7fr)}
+#portrait-film.pair:has(>div:last-child .vertical):not(:has(>div:first-child .vertical)){grid-template-columns:minmax(0,2.7fr) minmax(0,1fr)}
+button.portrait-tile{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;height:100%;text-align:left;padding:0;border:0;background:transparent;color:#fff5e6;cursor:pointer;min-width:0}
+.portrait-still{position:relative;display:block;flex:auto;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:7px;border:1px solid #f3dfc833;background:#0e0b13;box-sizing:border-box}
+.portrait-still.vertical{aspect-ratio:9/16}
+#portrait-film:not(.pair) .vertical{width:min(45%,156px)}
+.portrait-still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.portrait-still.vertical img{object-fit:contain}
+.portrait-name{display:flex;align-items:center;gap:.48em;font:400 clamp(15px,1.3vw,18px)/1.4 var(--serif);letter-spacing:.05em;margin-top:6px}
+.portrait-name i{border-left:.48em solid #efcb98;border-block:.3em solid transparent}
+.portrait-tile>small{font:400 12px/1.5 "Microsoft YaHei",sans-serif;letter-spacing:.07em;color:#d1b696}
+.portrait-tile:is(:hover,:focus-visible) .portrait-still{border-color:#fbd498bd}
+.portrait-tile:is(:hover,:focus-visible) .portrait-name{color:#ffdfa9}
+.portrait-tile:focus-visible{outline:2px solid #f3cba0;outline-offset:4px}
+@media(max-width:375px){
+ .portrait-name{font-size:14px;letter-spacing:0;gap:.32em}
+ #portrait-film.pair:has(>div:first-child .vertical):not(:has(>div:last-child .vertical)){grid-template-columns:76px minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .portrait-still img{transition:transform .55s ease}
+ .portrait-tile:hover img{transform:scale(1.025)}
+}
 .film-branch{display:flex;align-items:center;gap:10px;margin:16px 5px 6px;font:400 12px/1.6 "Microsoft YaHei",sans-serif;letter-spacing:.16em;color:#ffbfdc}
 .film-branch::after{content:"";height:1px;background:linear-gradient(90deg,#fb96cc50,transparent);flex:1}
 #works-groups .work-row.film-row{display:flex;align-items:center;font-size:16px;gap:12px;padding-block:7px}
@@ -27,6 +48,16 @@ button.screening{position:relative;isolation:isolate;display:flex;width:100%;ali
 #cinema small{font-size:12px;color:#c9bcd4;margin-left:18px;letter-spacing:.08em;white-space:nowrap}
 #cinema button{font:300 28px/1 Georgia,serif;min-width:42px;min-height:42px;cursor:pointer;color:inherit;border:0;background:none}
 #cinema video{display:block;position:static;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000}
+#cinema.portrait{width:min(92vw,calc((94dvh - 78px)*9/16));max-width:570px}
+#cinema.portrait video{aspect-ratio:9/16}
+#cinema.portrait small{display:block;margin:4px 0 0;font-size:11px}
+#cinema.portrait .cinema-bar{padding:9px 8px 9px 16px}
+@media(max-height:520px) and (orientation:landscape){
+ #cinema.portrait{width:min(96vw,calc((94dvh - 50px)*9/16))}
+ #cinema.portrait .cinema-bar{padding:3px 2px 3px 8px}
+ #cinema.portrait strong{font-size:14px}
+ #cinema.portrait small{display:none}
+}
 #film-issue{font-size:14px;padding:12px 24px}
 #film-issue a{color:#efc9a6}
 #star-card:has(#project-film:not([hidden])) #card-title{letter-spacing:.02em;line-height:1.2;overflow-wrap:anywhere}

@@ -1,1 +1,1 @@
-window.FILMS={"leolei":{"title":"LeoLei · 未完待续","time":"01:00","edition":"双语字幕"},"shanhai":{"title":"山海星潮","time":"00:20","edition":"英文先导片"},"reel":{"title":"Solar-Cycle Co-Scientist","time":"00:20","edition":"英文宣传片"}};
+window.FILMS={"selfcut":{"title":"交织记录","time":"01:00","edition":"竖屏","credit":"本人剪辑","portrait":true},"leolei":{"title":"LeoLei · 未完待续","label":"未完待续","time":"01:00","edition":"双语字幕","credit":"AI 自动制作"},"shanhai":{"title":"山海星潮","time":"00:20","edition":"英文先导片"},"reel":{"title":"Solar-Cycle Co-Scientist","time":"00:20","edition":"英文宣传片"}};

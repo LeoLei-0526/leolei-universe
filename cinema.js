@@ -1,4 +1,4 @@
-// A single player is shared by the portrait and the two project cards.
+// A single player is shared by the introduction and project cards.
 // Mounting a tile fetches a still only. The full film is requested on click.
 (() => {
   const dialog = document.getElementById('cinema');
@@ -8,7 +8,8 @@
     const film = window.FILMS[id];
     window.dispatchEvent(new Event('film:opening'));
     document.getElementById('film-title').textContent=film.title;
-    document.getElementById('film-caption').textContent=film.edition+'  /  '+film.time;
+    document.getElementById('film-caption').textContent=[film.credit,film.edition,film.time].filter(Boolean).join('  /  ');
+    dialog.classList.toggle('portrait',!!film.portrait);
     error.hidden=true;
     player.poster=poster;
     player.src='films/'+id+'.mp4';
@@ -36,24 +37,44 @@
     window.addEventListener(k,()=>{if(dialog.open)dialog.close()});
   }
   window.Cinema={
-    mount(host,id,cover){
+    mountPortrait(host,ids){
+      host.replaceChildren();
+      for(const id of new Set(ids)){
+        const slot=document.createElement('div');
+        if(this.mount(slot,id,null,true))host.append(slot);
+      }
+      host.hidden=!host.childElementCount;
+      host.classList.toggle('pair',host.childElementCount===2);
+    },
+    mount(host,id,cover,intro=false){
       host.replaceChildren();
       host.hidden=true;
       if(!id||!Object.hasOwn(window.FILMS,id))return false;
       const film=window.FILMS[id];
       const button=document.createElement('button');
       button.type='button';button.className='screening';
-      button.setAttribute('aria-label','播放 '+film.title+'，'+film.edition+'，'+film.time);
+      button.setAttribute('aria-label','播放 '+[film.title,film.credit,film.edition,film.time].filter(Boolean).join('，'));
       button.setAttribute('aria-haspopup','dialog');
       const frame=new Image();
       frame.src=cover||'films/'+id+'.jpg';frame.alt='';frame.decoding='async';
       const play=document.createElement('i');
       play.setAttribute('aria-hidden','true');
       const text=document.createElement('span');
-      text.textContent=host.id==='portrait-film'?'未完待续':'播放影片';
+      text.textContent=intro?(film.label||film.title):'播放影片';
       const time=document.createElement('small');
       time.textContent=film.time;
-      button.append(frame,play,text,time);
+      if(intro){
+        button.className='portrait-tile';
+        const still=document.createElement('span');
+        still.className='portrait-still';
+        if(film.portrait)still.classList.add('vertical');
+        still.append(frame);
+        text.prepend(play);
+        const credit=document.createElement('small');
+        credit.textContent=film.credit||film.edition;
+        text.className='portrait-name';
+        button.append(still,text,credit);
+      }else button.append(frame,play,text,time);
       button.onclick=()=>show(id,frame.src);
       host.append(button);
       host.hidden=false;
