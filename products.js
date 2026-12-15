@@ -136,7 +136,7 @@
   current=e.detail.index;const p=projects[current];if(!p)return;
   const coverIndex=renderGallery(p);
   const pages=gallery.contains(pageReader);
-  const hasShowcase=!!p.link&&['qingsheng-zhiyin','comment-monitor'].includes(p.id);
+  const hasShowcase=!!p.link&&['qingsheng-zhiyin','comment-monitor','before-the-future'].includes(p.id);
   if(pages)albumTools.append(actions);else (hasShowcase?$('#project-summary'):defaultActions).after(actions);
   actions.classList.toggle('case-entry',hasShowcase);
   const hobby=p.category==='hobbies';$('#star-card').classList.toggle('hobby-story',hobby);$('#star-card').style.setProperty('--hobby-color',p.color);
